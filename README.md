@@ -125,6 +125,7 @@ toframe/
 | 이미지 배경 | `const TEXTURES` + `src/textures` | 파일을 폴더에 넣고 목록에 한 줄 추가. `cells` = 짧은 변에 들어가는 칸 수, `cover: true` = 화면을 덮도록 늘림 |
 | 배경색 칩 | `const PASTELS` | 파스텔 4색 (흰색·검정·투명·스포이드는 `openTake` 함수 안) |
 | 화면 문구 | 해당 한글 문장을 그대로 검색 | 예: `왜 색이 다른가요?`, `프레임을 골라 사진을 올려요` |
+| 아이콘(파비콘·홈 화면) | `src/icons/` | 로고를 배경색(#EDE9E3) 정사각형에 올린 이미지. 빌드하면 `index.html` 옆으로 복사됨 |
 | 로고 | `src/logo.png`, `.logo img` | 손글씨 로고 이미지와 크기(높이 46px, 모바일 36px) |
 | 크레딧 | `@taupe.log` | 첫 화면 오른쪽 아래 (`@taupe.log x @studio.whynot`) |
 | 전체 색·글꼴 크기 | `:root` (파일 맨 위 CSS) | 배경색, 글자색 등. 모바일 배치는 `@media (max-width:820px)` 아래 |

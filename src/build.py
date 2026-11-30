@@ -13,4 +13,9 @@ tex = {f: f'data:{mime[f.rsplit(".", 1)[1].lower()]};base64,' + base64.b64encode
 s = s.replace('__TEX__', json.dumps(tex)).replace('__LOGO__', logo).replace('__FONT__', font).replace('__MASKS__', json.dumps(masks))
 out = os.path.join(here, '..', 'index.html')
 open(out, 'w', encoding='utf8').write(s)
+# 아이콘(파비콘·홈 화면 아이콘)을 index.html 옆으로 복사
+import shutil
+icodir = os.path.join(here, 'icons')
+for f in ['favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest']:
+    shutil.copy(os.path.join(icodir, f), os.path.join(here, '..', f))
 print('완료:', os.path.normpath(out), f'{len(s)//1024} KB')
