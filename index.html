@@ -226,6 +226,40 @@ body.dragging .drop-hint{opacity:.35}
 }
 @media (max-width:560px){
 }
+
+/* ---------- 앱 안 브라우저(인스타·카톡 등) 안내 ---------- */
+body.iabbar .view{top:46px}
+body.iabbar .toast{top:64px}
+.iab-bar{position:fixed;top:0;left:0;right:0;height:46px;z-index:90;display:none;align-items:center;gap:10px;padding:0 16px;background:var(--ink);color:var(--paper);font-size:17px;text-align:left;width:100%}
+body.iabbar .iab-bar{display:flex}
+.iab-bar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iab-bar b{font-weight:normal;white-space:nowrap}
+.iab-bar svg{width:18px;height:18px;flex-shrink:0}
+.iab{position:fixed;inset:0;z-index:120;display:none}
+.iab.on{display:block}
+.iab-dim{position:absolute;inset:0;background:rgba(35,33,30,.5);animation:iabFade .3s ease}
+.iab-sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:#FBF9F6;color:var(--ink);border-radius:26px 26px 0 0;
+  padding:12px 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;animation:iabUp .38s cubic-bezier(.2,.8,.2,1)}
+.iab-handle{width:40px;height:5px;border-radius:3px;background:#D3CCC2;align-self:center}
+.iab-sheet h2{font-weight:normal;font-size:29px;line-height:1.2}
+.iab-sheet p{font-size:18px;line-height:1.5;color:#5F5A53;margin-top:6px}
+.iab-steps{display:flex;flex-direction:column;gap:10px}
+.iab-step{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #E4DED5;border-radius:16px;padding:11px 14px;font-size:19px}
+.iab-step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:-apple-system,sans-serif}
+.iab-step span{flex:1}
+.iab-step em{font-style:normal;min-width:44px;height:30px;padding:0 8px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:17px;white-space:nowrap}
+.iab-step em svg{width:20px;height:20px}
+.iab-btns{display:flex;flex-direction:column;gap:4px}
+.iab-main{height:54px;border-radius:16px;background:var(--ink);color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.iab-main svg{width:20px;height:20px}
+.iab-skip{height:44px;color:#5F5A53;font-size:17px;text-decoration:underline;text-underline-offset:3px}
+.iab-point{position:absolute;top:6px;right:10px;display:none;flex-direction:column;align-items:flex-end;gap:2px;color:#fff;animation:iabFade .5s ease .2s both}
+.iab.top-menu .iab-point{display:flex}
+.iab-point svg{width:64px;height:70px;animation:iabNudge 1.4s ease-in-out infinite}
+.iab-point div{background:#fff;color:var(--ink);font-size:18px;padding:7px 14px;border-radius:999px;margin-right:18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+@keyframes iabUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes iabFade{from{opacity:0}to{opacity:1}}
+@keyframes iabNudge{0%,100%{transform:none}50%{transform:translate(3px,-4px)}}
 </style>
 </head>
 <body>
@@ -297,7 +331,19 @@ body.dragging .drop-hint{opacity:.35}
 </section>
 
 <div id="cursorBrush"></div>
-<div class="overlay" id="overlay"><img id="overlayImg" alt=""><div>이미지를 길게 눌러 사진첩에 저장하세요 (컴퓨터는 우클릭)</div><button class="link" id="overlayClose">닫기</button></div>
+<div class="overlay" id="overlay"><img id="overlayImg" alt=""><div>이미지를 길게 눌러 사진첩에 저장하세요 (컴퓨터는 우클릭)</div><div id="overlayIab" style="display:none;font-size:17px;opacity:.85;text-align:center">길게 눌러도 안 되면 외부 브라우저로 열어 주세요</div><button class="link" id="overlayClose">닫기</button></div>
+<!-- 앱 안 브라우저 안내: 인스타·카톡 등에서 들어오면 저장이 안 되므로 외부 브라우저로 안내 -->
+<button class="iab-bar" id="iabBar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg><span id="iabBarText">여기선 저장이 안 돼요</span><b>외부 브라우저로 열기 ›</b></button>
+<div class="iab" id="iab" role="dialog" aria-modal="true" aria-labelledby="iabTitle">
+  <div class="iab-dim" id="iabDim"></div>
+  <div class="iab-point" aria-hidden="true"><svg viewBox="0 0 64 70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 66C14 34 30 16 52 8"/><path d="M38 6L52 8L46 21"/></svg><div id="iabPointText">여기 ··· 를 눌러요</div></div>
+  <div class="iab-sheet">
+    <div class="iab-handle"></div>
+    <div><h2 id="iabTitle"></h2><p id="iabDesc"></p></div>
+    <div class="iab-steps" id="iabSteps"></div>
+    <div class="iab-btns"><button class="iab-main" id="iabMain"></button><button class="iab-skip" id="iabSkip">일단 둘러볼게요</button></div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <button class="music" id="musicBtn" aria-label="배경음악 끄기" aria-pressed="true" title="배경음악"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g class="note"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g><path class="slash" d="M3 3l18 18"/></svg></button>
 <div id="loupe"></div>
@@ -1435,9 +1481,102 @@ $('#downloadBtn').addEventListener('click', async () => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
-function fallback(blob) { const o = $('#overlay'); $('#overlayImg').src = URL.createObjectURL(blob); $('#overlayImg').classList.toggle('checker', st.bg === 'transparent'); o.classList.add('on'); }
+function fallback(blob) { if (typeof IAB !== 'undefined' && IAB) $('#overlayIab').style.display = ''; const o = $('#overlay'); $('#overlayImg').src = URL.createObjectURL(blob); $('#overlayImg').classList.toggle('checker', st.bg === 'transparent'); o.classList.add('on'); }
 $('#overlayClose').addEventListener('click', () => $('#overlay').classList.remove('on'));
 
+
+/* =========================================================
+   앱 안 브라우저(인스타·카톡·페이스북 등) 대응
+   이런 브라우저에선 다운로드가 막혀서, 들어오자마자 외부 브라우저로 안내
+   - 카톡: 자동으로 외부 브라우저로 넘김 (안 넘어가면 안내창)
+   - 라인: 주소에 openExternalBrowser=1 붙여서 자동으로 넘김
+   - 안드로이드: 'Chrome으로 열기' 버튼 한 번
+   - 아이폰: 사이트가 Safari를 직접 열 수 없어서, 메뉴 위치를 짚어 주고 링크 복사 제공
+   ========================================================= */
+const IAB = (() => {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAnd = /Android/i.test(ua);
+  const apps = [
+    ['kakao', '카카오톡', /KAKAOTALK/i],
+    ['line', '라인', /\bLine\//i],
+    ['instagram', '인스타', /Instagram/i],
+    ['threads', '스레드', /Barcelona/i],
+    ['facebook', '페이스북', /FBAN|FBAV|FB_IAB|FBIOS/i],
+    ['naver', '네이버 앱', /NAVER\(inapp|NAVER/],
+    ['daum', '다음 앱', /DaumApps|DaumDevice/i],
+    ['band', '밴드', /BAND\//],
+    ['everytime', '에브리타임', /everytimeApp/i],
+    ['tiktok', '틱톡', /musical_ly|BytedanceWebview|TikTok|trill/i],
+    ['snapchat', '스냅챗', /Snapchat/i],
+    ['twitter', 'X', /Twitter/i],
+  ];
+  const hit = apps.find(a => a[2].test(ua));
+  const genericAnd = isAnd && /; wv\)/.test(ua);     // 그 밖의 안드로이드 앱 안 웹뷰
+  if (!hit && !genericAnd) return null;
+  const [id, name] = hit || ['app', '이 앱'];
+  const url = location.href.replace(/[?&]openExternalBrowser=1/, '');
+
+  // 1) 자동으로 넘길 수 있는 앱은 바로 넘김 (한 번만 시도)
+  const tried = (() => { try { return sessionStorage.getItem('iabTried'); } catch (e) { return '1'; } })();
+  const mark = () => { try { sessionStorage.setItem('iabTried', '1'); } catch (e) {} };
+  if (id === 'kakao' && !tried) { mark(); location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); }
+  if (id === 'line' && !tried && !/openExternalBrowser=1/.test(location.search)) { mark(); location.replace(url + (url.includes('?') ? '&' : '?') + 'openExternalBrowser=1'); }
+
+  const dots = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+  const vdots = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  const share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M6 11v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-8"/></svg>';
+  const openIco = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  const browser = isIOS ? 'Safari' : 'Chrome';
+
+  // 2) 메뉴 위치 안내 (앱마다 다름)
+  let steps, topMenu = false, pointText = '';
+  if (isAnd) {
+    steps = null;   // 안드로이드는 버튼 한 번으로 해결
+  } else if (id === 'kakao') {
+    steps = [['오른쪽 아래', share], ['Safari로 열기', '']];
+  } else if (['instagram', 'threads', 'facebook'].includes(id)) {
+    steps = [['오른쪽 위', dots], ['외부 브라우저에서 열기', '']]; topMenu = true; pointText = '여기 ··· 를 눌러요';
+  } else {
+    steps = [['메뉴 버튼', dots], ['Safari로 열기 (또는 외부 브라우저)', '']];
+  }
+
+  const el = $('#iab');
+  $('#iabTitle').innerHTML = name + ' 안에서는<br>액자를 저장할 수 없어요';
+  $('#iabDesc').textContent = isAnd ? browser + '으로 열면 다 만든 액자를 바로 사진첩에 담을 수 있어요.'
+                                    : '다 만든 뒤 사진첩에 담으려면 Safari로 열어 주세요. 두 번만 누르면 돼요.';
+  $('#iabSteps').innerHTML = steps ? steps.map((s, i) => `<div class="iab-step"><i>${i + 1}</i><span>${s[0]}</span>${s[1] ? `<em>${s[1]}</em>` : ''}</div>`).join('') : '';
+  $('#iabSteps').style.display = steps ? '' : 'none';
+  $('#iabPointText').textContent = pointText;
+  el.classList.toggle('top-menu', topMenu);
+  $('#iabBarText').textContent = name + '에선 저장이 안 돼요';
+  $('#iabMain').innerHTML = isAnd ? openIco + 'Chrome으로 열기' : id === 'kakao' ? openIco + 'Safari로 열기' : '링크 복사해서 Safari에 붙여넣기';
+
+  const open = () => el.classList.add('on');
+  const close = () => { el.classList.remove('on'); document.body.classList.add('iabbar'); };
+  function goOut() {
+    if (isAnd) {
+      const u = new URL(url);
+      location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end`;
+      return;
+    }
+    if (id === 'kakao') { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); return; }
+    copyLink();
+  }
+  function copyLink() {
+    const done = () => toast('링크를 복사했어요. Safari 주소창에 붙여넣어 주세요');
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, legacy); else legacy();
+    function legacy() { const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(t); t.select(); t.setSelectionRange(0, url.length); try { document.execCommand('copy'); done(); } catch (e) { toast(url); } t.remove(); }
+  }
+  $('#iabMain').addEventListener('click', goOut);
+  $('#iabSkip').addEventListener('click', close);
+  $('#iabDim').addEventListener('click', close);
+  $('#iabBar').addEventListener('click', open);
+  // 카톡·라인은 자동으로 넘어가는 동안 잠깐 기다렸다가, 그대로 남아 있으면 안내창
+  setTimeout(open, (id === 'kakao' || id === 'line') && !tried ? 1200 : 350);
+  return { id, name, open };
+})();
 
 /* =========================================================
    배경음악: 공방 카페 재즈 (Web Audio로 실시간 연주, 음악 파일 없음)
