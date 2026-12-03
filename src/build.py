@@ -16,8 +16,15 @@ src = open(os.path.join(here, 'index.src.html'), encoding='utf8').read()
 font_path = os.path.join(here, 'fonts', 'gyuri-ui.woff')
 orig_ttf = [f for f in os.listdir(os.path.join(here, 'fonts')) if f.endswith('.ttf')]
 # 주석(설명글)에 쓰인 글자는 화면에 안 나오니 빼고 셈
-_vis = re.sub(r'/\*.*?\*/|<!--.*?-->', '', src, flags=re.S)
-_vis = re.sub(r'(^|\s)//[^\n]*', r'\1', _vis)
+# /* */ 와 // 주석은 <script>·<style> 안에서만 지움 — HTML의 accept="image/*" 같은 글자를
+# 주석 시작으로 오해해 화면 글자 수백 개가 폰트에서 빠졌던 문제 방지
+def _strip_code(m):
+    body = re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S)
+    if m.group(1) == 'script':
+        body = re.sub(r'(^|\s)//[^\n]*', r'\1', body)
+    return body
+_vis = re.sub(r'<!--.*?-->', '', src, flags=re.S)
+_vis = re.sub(r'<(script|style)\b[^>]*>(.*?)</\1>', _strip_code, _vis, flags=re.S)
 used = sorted({c for c in _vis if ord(c) > 0x7f} | {chr(c) for c in range(0x20, 0x7f)})
 try:
     from fontTools import subset
