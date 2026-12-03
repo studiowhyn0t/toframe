@@ -12,7 +12,9 @@
 
 ```
 toframe/
-├─ index.html              ← 완성본. 더블클릭하면 바로 실행 (폰트·도형 모두 포함)
+├─ index.html              ← 웹사이트용 완성본 (폰트·도형·이미지는 assets/ 에서 불러옴)
+├─ assets/                 ← 빌드가 만드는 폰트·도형·이미지 (한 번 받으면 브라우저가 기억해서 데이터 전송량 절약)
+├─ toframe-single.html     ← 모든 게 한 파일에 든 버전. 더블클릭 실행·아티팩트 게시용
 ├─ README.md               ← 이 문서
 └─ src/                    ← 수정용 원본
    ├─ index.src.html       ← 실제로 고치는 파일 (HTML·CSS·JS 전부, 약 80KB)
@@ -21,7 +23,9 @@ toframe/
    ├─ logo.png             ← 첫 화면 손글씨 로고 (투명 배경 PNG, 바꾸려면 이 파일만 교체)
    ├─ masks/s0~s13.png     ← 액자 도형 14종 (빨강 = 액자 실루엣, 초록 = 사진 구멍)
    └─ fonts/
-      ├─ gyuri-sub.woff            ← 실제로 쓰는 폰트 (한글 2,350자 + 영문만 남긴 경량판)
+      ├─ gyuri-ui.woff             ← 실제로 쓰는 폰트 (화면에 나오는 글자만 남긴 초경량판, 빌드 때 자동 생성)
+      ├─ ui-chars.txt              ← 초경량판에 들어간 글자 목록
+      ├─ gyuri-sub.woff            ← 예전 경량판 (지금은 안 씀)
       ├─ 나눔손글씨 규리의 일기.ttf  ← 원본 폰트 (글자를 더 넣고 싶을 때)
       └─ chars.txt                 ← 경량판에 포함된 글자 목록
 ```
@@ -40,7 +44,8 @@ toframe/
    ```
    python3 src/build.py
    ```
-   Python 3만 있으면 되고, 따로 설치할 라이브러리는 없습니다.
+   Python 3만 있으면 됩니다. 화면 문구에 새 글자를 넣었다면 `pip install fonttools`를 해 두면 폰트에 자동으로 추가됩니다
+   (없으면 빌드할 때 폰트에 없는 글자를 알려줍니다).
 3. 새로 만들어진 `index.html`을 브라우저로 열어 확인합니다.
 
 ### B. 개인 Claude 계정에서 고치기
@@ -86,7 +91,7 @@ toframe/
 4. **Deploy**를 누르면 끝. 이후 `main`에 푸시할 때마다 자동으로 다시 배포됩니다.
 
 수정할 때는 `src/index.src.html`을 고치고 `python3 src/build.py`로 `index.html`을 다시 만든 뒤
-**`index.html`까지 함께 커밋**해야 사이트에 반영됩니다. (Vercel은 빌드를 돌리지 않고 `index.html`을 그대로 올립니다.)
+**`index.html`, `assets/`, `toframe-single.html`까지 함께 커밋**해야 사이트에 반영됩니다. (Vercel은 빌드를 돌리지 않고 `index.html`을 그대로 올립니다.)
 
 ---
 
